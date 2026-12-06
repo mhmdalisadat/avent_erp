@@ -1,0 +1,43 @@
+services:
+  erp:
+    image: ${DOCKER_IMAGE}
+    env_file:
+      - .env
+    environment:
+      HTTP_ADDR: ":${APP_PORT}"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=traefik-net"
+        - "traefik.http.routers.${APP_NAME}.rule=Host(`${DOMAIN}`)"
+        - "traefik.http.routers.${APP_NAME}.entrypoints=websecure"
+        - "traefik.http.routers.${APP_NAME}.tls=true"
+        - "traefik.http.routers.${APP_NAME}.middlewares=${APP_NAME}-secure-headers"
+        - "traefik.http.services.${APP_NAME}.loadbalancer.server.port=${APP_PORT}"
+        # Security headers (HSTS, clickjacking, MIME sniffing, referrer, permissions)
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.stsSeconds=31536000"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.stsIncludeSubdomains=true"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.stsPreload=true"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.forceSTSHeader=true"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.browserXssFilter=true"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.contentTypeNosniff=true"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.frameDeny=true"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.permissionsPolicy=camera=(), microphone=(), geolocation=(), payment=()"
+        - "traefik.http.middlewares.${APP_NAME}-secure-headers.headers.customResponseHeaders.X-Permitted-Cross-Domain-Policies=none"
+    networks:
+      - net
+      - traefik-net
+
+
+networks:
+  net:
+    driver: overlay
+    internal: true
+    attachable: true
+  traefik-net:
+    external: true

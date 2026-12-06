@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AventERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/ui/style.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Kept before confirmModal so the delete confirmation stacks above it. -->
+  <div id="typesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="typesTitle">
+    <div class="modal-backdrop" data-types-close></div>
+    <div class="modal-card types-card">
+      <h3 id="typesTitle">گروه‌های حساب سفارشی</h3>
+      <p class="modal-msg">هر گروهی که اینجا تعریف کنید کنار شش گروه استاندارد (دارایی، بدهی، سرمایه، درآمد، هزینه، انتظامی) در انتخاب «نوع حساب» می‌آید؛ مثلاً «واریزی‌های نامشخص». «ماهیت» سمت عادی مانده است و اگر مانده حساب خلافش شود هشدار داده می‌شود. حساب‌های این گروه‌ها در ترازنامه در بخش «سایر گروه‌ها» می‌آیند.</p>
+      <form id="typesForm" class="types-form" autocomplete="off">
+        <label class="field">
+          <span>نام گروه</span>
+          <input id="typesName" type="text" placeholder="مثلاً واریزی‌های نامشخص" />
+        </label>
+        <label class="field">
+          <span>ماهیت</span>
+          <select id="typesNature">
+            <option value="none">هر دو</option>
+            <option value="debit">بدهکار</option>
+            <option value="credit">بستانکار</option>
+          </select>
+        </label>
+        <div class="types-form-actions">
+          <button type="submit" class="btn btn-primary" id="typesSave">افزودن</button>
+          <button type="button" class="btn btn-ghost hidden" id="typesCancelEdit">انصراف</button>
+        </div>
+      </form>
+      <p class="field-msg hidden" id="typesMsg"></p>
+      <ul class="types-list" id="typesList"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-types-close>بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tbModalTitle">
+    <div class="modal-backdrop" data-tb-close></div>
+    <form class="modal-card tb-card" id="tbForm" autocomplete="off" novalidate>
+      <h3 id="tbModalTitle">تراز آزمایشی</h3>
+      <p class="modal-msg">بازه و سطح گزارش را انتخاب کنید. روی هر ردیف کلیک کنید تا زیرحساب‌هایش باز شود؛ در آخرین سطح، دفتر حساب همان ردیف نمایش داده می‌شود.</p>
+      <div class="tb-dates">
+        <label class="field">
+          <span>از تاریخ</span>
+          <input id="tbFrom" type="text" data-jalali placeholder="۱۴۰۵/۰۱/۰۱" />
+        </label>
+        <label class="field">
+          <span>تا تاریخ</span>
+          <input id="tbTo" type="text" data-jalali placeholder="۱۴۰۵/۱۲/۲۹" />
+        </label>
+      </div>
+      <div class="tb-presets">
+        <button type="button" class="link-btn" data-tb-preset="year">کل سال مالی</button>
+        <button type="button" class="link-btn" data-tb-preset="today">از ابتدای سال تا امروز</button>
+        <button type="button" class="link-btn" data-tb-preset="month">ماه جاری</button>
+      </div>
+      <fieldset class="tb-mode">
+        <legend>نحوه نمایش</legend>
+        <div class="tb-mode-opts">
+          <label class="tb-mode-opt"><input type="radio" name="tbMode" value="at" /><span>در سطح</span></label>
+          <label class="tb-mode-opt"><input type="radio" name="tbMode" value="upto" /><span>تا سطح</span></label>
+        </div>
+        <p class="tb-mode-hint" id="tbModeHint"></p>
+      </fieldset>
+      <fieldset class="tb-levels">
+        <legend>سطح گزارش</legend>
+        <label class="tb-level"><input type="radio" name="tbLevel" value="type" /><span><strong>گروه حساب</strong><small>دارایی، بدهی، … و گروه‌های تعریف‌شده</small></span></label>
+        <label class="tb-level"><input type="radio" name="tbLevel" value="kol" /><span><strong>کل</strong><small>حساب‌های کل</small></span></label>
+        <label class="tb-level"><input type="radio" name="tbLevel" value="moin" /><span><strong>معین</strong><small>حساب‌های معین</small></span></label>
+        <label class="tb-level"><input type="radio" name="tbLevel" value="taf" /><span><strong>تفصیلی</strong><small>معین به تفکیک تفصیلی/شناور</small></span></label>
+      </fieldset>
+      <p class="field-msg hidden" id="tbMsg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-tb-close>انصراف</button>
+        <button type="submit" class="btn btn-primary" id="tbSubmit">نمایش گزارش</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-backdrop" data-confirm-cancel></div>
+    <div class="modal-card">
+      <h3 id="confirmTitle">تأیید</h3>
+      <p id="confirmMessage" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-confirm-cancel>انصراف</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="jeViewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="jeViewTitle">
+    <div class="modal-backdrop" data-je-view-close></div>
+    <div class="modal-card je-view-card">
+      <h3 id="jeViewTitle">سند حسابداری</h3>
+      <p class="modal-msg" id="jeViewMeta"></p>
+      <div class="table-wrap je-view-wrap">
+        <table class="data-table rep-table">
+          <thead>
+            <tr><th>ردیف</th><th>حساب</th><th>تفصیلی</th><th>شرح</th><th class="num">بدهکار</th><th class="num">بستانکار</th></tr>
+          </thead>
+          <tbody id="jeViewBody"></tbody>
+          <tfoot id="jeViewFoot"></tfoot>
+        </table>
+      </div>
+      <p class="je-view-lock hidden" id="jeViewLock"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-je-view-close>بستن</button>
+        <button type="button" class="btn btn-ghost hidden" id="jeViewEditBtn">ویرایش سند</button>
+        <button type="button" class="btn btn-primary hidden" id="jeViewInvoiceBtn">ورود به فاکتور</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="codeEditModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="codeEditTitle">
+    <div class="modal-backdrop" data-code-edit-cancel></div>
+    <form class="modal-card code-edit-card" id="codeEditForm" autocomplete="off">
+      <h3 id="codeEditTitle">ویرایش کد</h3>
+      <p class="modal-msg" id="codeEditHint"></p>
+      <label class="field">
+        <span>کد</span>
+        <div class="code-edit-row">
+          <bdi dir="ltr" class="code-edit-prefix" id="codeEditPrefix"></bdi>
+          <input id="codeEditCode" type="text" dir="ltr" required />
+        </div>
+      </label>
+      <label class="field">
+        <span>نام</span>
+        <input id="codeEditName" type="text" required />
+      </label>
+      <label class="field hidden" id="codeEditTypeField">
+        <span>نوع حساب</span>
+        <select id="codeEditType"></select>
+      </label>
+      <p class="field-msg hidden" id="codeEditMsg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-code-edit-cancel>انصراف</button>
+        <button type="submit" class="btn btn-primary" id="codeEditSave">ذخیره</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Auth -->
+  <section id="authSection" class="auth-screen">
+    <div class="auth-bg" aria-hidden="true"></div>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <div>
+          <h1>AventERP</h1>
+          <p>سامانه حسابداری و مدیریت مالی</p>
+        </div>
+      </div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login" role="tab">ورود</button>
+        <button type="button" class="auth-tab" data-auth-tab="register" role="tab">ثبت‌نام</button>
+      </div>
+      <form id="authForm" class="auth-form" autocomplete="on">
+        <label class="field">
+          <span>شماره تماس</span>
+          <input id="phone" type="tel" placeholder="09121234567" autocomplete="username" required />
+        </label>
+        <label class="field">
+          <span>رمز عبور</span>
+          <input id="password" type="password" placeholder="حداقل ۸ کاراکتر" autocomplete="current-password" required />
+        </label>
+        <label class="field register-only hidden">
+          <span>نام کامل</span>
+          <input id="fullName" type="text" placeholder="علی رضایی" autocomplete="name" />
+        </label>
+        <div class="auth-actions">
+          <button id="loginBtn" type="button" class="btn btn-primary btn-block">ورود به سامانه</button>
+          <button id="registerBtn" type="button" class="btn btn-primary btn-block hidden">ایجاد حساب</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- App shell -->
+  <div id="appSection" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <div>
+          <strong>AventERP</strong>
+          <span class="muted" id="companyNameSide">شرکت</span>
+        </div>
+        <button type="button" class="icon-btn sidebar-close" id="sidebarClose" aria-label="بستن منو">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="منوی اصلی">
+        <button type="button" class="nav-item active" data-panel="dashboard">
+          <span class="nav-ico" aria-hidden="true">▣</span>
+          داشبورد
+        </button>
+        <button type="button" class="nav-item" data-panel="companies">
+          <span class="nav-ico" aria-hidden="true">⌂</span>
+          شرکت‌ها
+        </button>
+        <button type="button" class="nav-item" data-panel="fiscal">
+          <span class="nav-ico" aria-hidden="true">◷</span>
+          سال مالی
+        </button>
+        <button type="button" class="nav-item" data-panel="accounts">
+          <span class="nav-ico" aria-hidden="true">☰</span>
+          کدینگ حساب‌ها
+        </button>
+        <button type="button" class="nav-item" data-panel="journal">
+          <span class="nav-ico" aria-hidden="true">✎</span>
+          اسناد حسابداری
+        </button>
+        <button type="button" class="nav-item" data-panel="sales">
+          <span class="nav-ico" aria-hidden="true">◈</span>
+          فروش و فاکتور
+        </button>
+        <button type="button" class="nav-item" data-panel="inventory">
+          <span class="nav-ico" aria-hidden="true">▤</span>
+          انبار
+        </button>
+        <button type="button" class="nav-item" data-panel="reports">
+          <span class="nav-ico" aria-hidden="true">▦</span>
+          گزارش‌ها
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="nav-link" href="/swagger/index.html" target="_blank" rel="noopener">مستندات API</a>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="منو">☰</button>
+        <div class="topbar-context">
+          <h2 id="pageTitle">داشبورد</h2>
+          <div class="context-switch">
+            <label class="company-switch field">
+              <span class="sr-only">شرکت فعال</span>
+              <select id="companySelect" aria-label="انتخاب شرکت"></select>
+            </label>
+            <label class="company-switch fy-switch field">
+              <span class="sr-only">سال مالی فعال</span>
+              <select id="fySelect" aria-label="انتخاب سال مالی"></select>
+            </label>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="user-chip">
+            <span class="avatar" id="userAvatar" aria-hidden="true">؟</span>
+            <span id="userLabel" class="user-name"></span>
+            <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm">خروج</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard -->
+        <section class="panel active" id="panel-dashboard" data-panel="dashboard">
+          <div class="kpi-grid kpi-grid-3">
+            <article class="kpi-card">
+              <span class="kpi-label">سال‌های مالی</span>
+              <strong class="kpi-value" id="kpiFy">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">حساب‌ها</span>
+              <strong class="kpi-value" id="kpiAccounts">0</strong>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">اسناد سال مالی فعال</span>
+              <strong class="kpi-value" id="kpiJournal">0</strong>
+            </article>
+          </div>
+
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-head">
+                <h3>دسترسی سریع</h3>
+              </div>
+              <div class="quick-actions">
+                <button type="button" class="quick-btn" data-goto="journal">ثبت سند جدید</button>
+                <button type="button" class="quick-btn" data-goto="accounts">افزودن حساب</button>
+                <button type="button" class="quick-btn" data-goto="fiscal">سال مالی</button>
+                <button type="button" class="quick-btn" data-goto="companies">شرکت‌ها</button>
+                <button type="button" class="quick-btn" data-goto="reports">گزارش‌ها و دفتر کل</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>وضعیت جاری</h3>
+              </div>
+              <ul class="status-list" id="dashStatusList">
+                <li class="muted">—</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Companies -->
+        <section class="panel" id="panel-companies" data-panel="companies">
+          <div class="card">
+            <div class="card-head">
+              <h3>شرکت‌ها</h3>
+            </div>
+            <p class="muted panel-lead" id="companiesHint">
+              هر شرکت داده‌های مالی جدا دارد: سال مالی، حساب‌ها و اسناد.
+            </p>
+            <div class="fy-form" id="orgForm">
+              <input type="hidden" id="orgEditId" value="" />
+              <div class="form-grid fy-form-grid">
+                <label class="field">
+                  <span>نام شرکت</span>
+                  <input id="orgName" type="text" placeholder="مثلاً فروشگاه اونت" autocomplete="organization" />
+                </label>
+                <div class="field field-action fy-actions">
+                  <span>&nbsp;</span>
+                  <div class="fy-action-row">
+                    <button id="createOrgBtn" type="button" class="btn btn-primary">ایجاد شرکت</button>
+                    <button id="cancelOrgEditBtn" type="button" class="btn btn-ghost hidden">انصراف</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="data-toolbar">
+              <label class="field data-search">
+                <span class="sr-only">جستجو</span>
+                <input id="orgSearch" type="search" placeholder="جستجو…" />
+              </label>
+              <span class="muted data-count" id="orgCount"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="orgTable">
+                <thead>
+                  <tr>
+                    <th>نام</th>
+                    <th>وضعیت</th>
+                    <th class="col-actions">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="orgTableBody"></tbody>
+              </table>
+              <p class="muted table-empty hidden" id="orgEmpty">هنوز شرکتی ندارید — اولین شرکت را بسازید</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fiscal years -->
+        <section class="panel" id="panel-fiscal" data-panel="fiscal">
+          <div class="card fy-card">
+            <div class="card-head">
+              <h3>سال مالی</h3>
+            </div>
+            <div class="fy-form" id="fyForm">
+              <input type="hidden" id="fyEditId" value="" />
+              <div class="form-grid fy-form-grid">
+                <label class="field">
+                  <span>نام سال مالی</span>
+                  <input id="fyName" type="text" placeholder="مثلاً ۱۴۰۵" />
+                </label>
+                <label class="field">
+                  <span>تاریخ شروع</span>
+                  <input id="fyStart" type="text" data-jalali placeholder="۱۴۰۵/۰۱/۰۱" />
+                </label>
+                <label class="field">
+                  <span>تاریخ پایان</span>
+                  <input id="fyEnd" type="text" data-jalali placeholder="۱۴۰۵/۱۲/۲۹" />
+                </label>
+                <div class="field field-action fy-actions">
+                  <span>&nbsp;</span>
+                  <div class="fy-action-row">
+                    <button id="createFyBtn" type="button" class="btn btn-primary">ایجاد سال مالی</button>
+                    <button id="cancelFyEditBtn" type="button" class="btn btn-ghost hidden">انصراف</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="data-toolbar">
+              <label class="field data-search">
+                <span class="sr-only">جستجو</span>
+                <input id="fySearch" type="search" placeholder="جستجو…" />
+              </label>
+              <label class="field data-filter">
+                <span class="sr-only">وضعیت</span>
+                <select id="fyStatusFilter">
+                  <option value="">همه وضعیت‌ها</option>
+                  <option value="draft">پیش‌نویس</option>
+                  <option value="open">باز</option>
+                  <option value="closed">بسته</option>
+                </select>
+              </label>
+              <span class="muted data-count" id="fyCount"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="fyTable">
+                <thead>
+                  <tr>
+                    <th><button type="button" class="th-sort" data-fy-sort="name">نام <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-fy-sort="start_date">شروع <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-fy-sort="end_date">پایان <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-fy-sort="status">وضعیت <span class="sort-ind"></span></button></th>
+                    <th class="col-actions">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="fyTableBody"></tbody>
+              </table>
+              <p class="muted table-empty hidden" id="fyEmpty">موردی یافت نشد</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Accounts -->
+        <section class="panel" id="panel-accounts" data-panel="accounts">
+          <div class="card coa-card">
+            <div class="card-head coa-head">
+              <h3>کدینگ حساب‌ها</h3>
+              <div class="coa-shortcuts" aria-label="میانبرها">
+                <kbd>۱</kbd> کل
+                <kbd>۲</kbd> معین
+                <kbd>۳</kbd> تفصیلی
+                <kbd>۴</kbd> شناور
+                <kbd>Ctrl+Enter</kbd> ذخیره
+                <kbd>/</kbd> جستجو
+              </div>
+            </div>
+
+            <div class="coa-mode-tabs" role="tablist">
+              <button type="button" class="coa-mode active" data-acc-mode="group" role="tab">کل</button>
+              <button type="button" class="coa-mode" data-acc-mode="ledger" role="tab">معین</button>
+              <button type="button" class="coa-mode" data-acc-mode="detail" role="tab">تفصیلی</button>
+              <button type="button" class="coa-mode" data-acc-mode="floating" role="tab">شناور</button>
+            </div>
+
+            <div class="coa-form" id="accForm">
+              <div class="coa-context muted hidden" id="accContextBar"></div>
+              <div class="form-grid coa-form-grid">
+                <label class="field" id="accParentField">
+                  <span id="accParentLabel">حساب کل</span>
+                  <select id="accParent"></select>
+                </label>
+                <div class="field" id="accTypeField">
+                  <span class="field-head">
+                    <label for="accType">نوع حساب</label>
+                    <button type="button" class="link-btn" id="accTypesBtn" title="تعریف و مدیریت گروه‌های حساب سفارشی">+ گروه جدید</button>
+                  </span>
+                  <select id="accType"></select>
+                </div>
+                <label class="field hidden" id="accTafModeField">
+                  <span>تفصیلی این معین</span>
+                  <select id="accTafMode">
+                    <option value="floating">شناور (کدهای زبانه «شناور»)</option>
+                    <option value="nested">زیرمجموعه (کدهای زبانه «تفصیلی» زیر همین معین)</option>
+                  </select>
+                </label>
+                <label class="field hidden" id="accTafParentField">
+                  <span>معین</span>
+                  <select id="accTafParent"></select>
+                </label>
+                <label class="field">
+                  <span>کد</span>
+                  <input id="accCode" type="text" inputmode="numeric" autocomplete="off" placeholder="کد یکتا" />
+                  <span class="field-msg hidden" id="accCodeMsg"></span>
+                </label>
+                <label class="field">
+                  <span>نام حساب</span>
+                  <input id="accName" type="text" autocomplete="off" placeholder="نام حساب" />
+                </label>
+                <div class="field field-action">
+                  <span>&nbsp;</span>
+                  <div class="coa-form-actions">
+                    <button id="createAccBtn" type="button" class="btn btn-primary">ذخیره (Ctrl+Enter)</button>
+                    <button id="accResetBtn" type="button" class="btn btn-ghost">پاک کردن فرم</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-toolbar">
+              <label class="field data-search">
+                <span class="sr-only">جستجو</span>
+                <input id="accSearch" type="search" placeholder="جستجو کد یا نام…" />
+              </label>
+              <div class="export-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="accPrintBtn">چاپ</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="accExcelBtn">اکسل</button>
+              </div>
+              <span class="muted data-count" id="accCount"></span>
+            </div>
+            <div class="table-wrap coa-table-wrap">
+              <table class="data-table coa-table" id="accTable">
+                <thead>
+                  <tr>
+                    <th>کد</th>
+                    <th>نام</th>
+                    <th>نوع حساب</th>
+                    <th>سطح</th>
+                    <th class="col-actions">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="accTableBody"></tbody>
+              </table>
+              <p class="muted table-empty hidden" id="accEmpty">حسابی ثبت نشده</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Journal -->
+        <section class="panel" id="panel-journal" data-panel="journal">
+          <div class="card je-card">
+            <div class="card-head coa-head">
+              <h3>اسناد حسابداری</h3>
+              <div class="coa-shortcuts" aria-label="میانبرها">
+                <kbd>Enter</kbd> فیلد بعدی
+                <kbd>Ctrl+Enter</kbd> ثبت
+                <kbd>Ctrl+L</kbd> سطر
+                <kbd>Ctrl+X</kbd> تراز سطر
+                <kbd>Ctrl+Space</kbd> شرح بالایی
+                <kbd>/</kbd> جستجو
+                <kbd>Esc</kbd> پاک‌سازی
+              </div>
+            </div>
+
+            <div class="scope-bar" id="jeScopeBar"></div>
+            <div class="je-form" id="jeForm">
+              <div class="je-edit-bar hidden" id="jeEditBar"><span>در حال ویرایش سند #<span id="jeEditNo"></span> — با «پاک‌سازی» یا Esc از ویرایش خارج شوید</span><button type="button" class="link-btn hidden" id="jeBackToReport">بازگشت به گزارش بدون ذخیره</button></div>
+              <div class="form-grid je-meta-grid">
+                <label class="field">
+                  <span>تاریخ سند</span>
+                  <input id="jeDate" type="text" data-jalali placeholder="۱۴۰۵/۰۱/۰۱" />
+                </label>
+                <label class="field field-span-2">
+                  <span>شرح سند</span>
+                  <input id="jeDesc" type="text" placeholder="شرح سند" autocomplete="off" />
+                </label>
+              </div>
+
+              <div class="je-block">
+                <div class="je-head">
+                  <span>سطرهای سند</span>
+                  <span class="je-head-hint">کد یا نام حساب را بنویسید و Enter بزنید؛ فیلدهای اختیاری با Enter رد می‌شوند</span>
+                </div>
+                <div class="je-line-labels" aria-hidden="true">
+                  <span>ردیف</span>
+                  <span>کل</span>
+                  <span>معین</span>
+                  <span>تفصیلی / شناور</span>
+                  <span>شرح سطر</span>
+                  <span class="je-label-amount">بدهکار</span>
+                  <span class="je-label-amount">بستانکار</span>
+                  <span></span>
+                </div>
+                <div id="jeLines" class="je-lines"></div>
+                <div class="je-foot" id="jeTotals">
+                  <span class="je-foot-label">جمع سند <span class="je-diff" id="jeDiff"></span></span>
+                  <strong class="je-foot-amt" id="jeTotalDebit" title="جمع بدهکار">۰</strong>
+                  <strong class="je-foot-amt" id="jeTotalCredit" title="جمع بستانکار">۰</strong>
+                  <span></span>
+                </div>
+                <p class="je-validate" id="jeValidateMsg"></p>
+                <div class="je-actions">
+                  <button id="addJeLineBtn" type="button" class="btn btn-ghost btn-sm">+ سطر (Ctrl+L)</button>
+                  <button id="jeResetBtn" type="button" class="btn btn-ghost btn-sm">پاک‌سازی</button>
+                  <button id="createJeBtn" type="button" class="btn btn-primary">ثبت سند (Ctrl+Enter)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="data-toolbar">
+              <label class="field data-search">
+                <span class="sr-only">جستجو</span>
+                <input id="jeSearch" type="search" placeholder="جستجو شماره، شرح، تاریخ…" />
+              </label>
+              <label class="field data-filter">
+                <span class="sr-only">وضعیت</span>
+                <select id="jeStatusFilter">
+                  <option value="">همه</option>
+                  <option value="posted">ثبت‌شده</option>
+                </select>
+              </label>
+              <div class="export-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="jePrintBtn">چاپ</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="jeExcelBtn">اکسل</button>
+              </div>
+              <span class="muted data-count" id="jeCount"></span>
+            </div>
+            <div class="table-wrap" id="jeTableWrap">
+              <table class="data-table" id="jeTable">
+                <thead>
+                  <tr>
+                    <th><button type="button" class="th-sort" data-je-sort="entry_no">شماره <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-je-sort="entry_date">تاریخ <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-je-sort="description">شرح <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-je-sort="total_debit">بدهکار <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-je-sort="total_credit">بستانکار <span class="sort-ind"></span></button></th>
+                    <th><button type="button" class="th-sort" data-je-sort="status">وضعیت <span class="sort-ind"></span></button></th>
+                    <th class="col-actions">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="jeTableBody"></tbody>
+              </table>
+              <p class="muted table-empty hidden" id="jeEmpty">سندی نیست</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sales & invoices -->
+        <section class="panel" id="panel-sales" data-panel="sales">
+          <div class="card inv-card">
+            <div class="card-head coa-head">
+              <h3>فروش و فاکتور</h3>
+              <div class="coa-shortcuts" aria-label="میانبرها">
+                <kbd>Enter</kbd> فیلد بعدی
+                <kbd>Ctrl+Enter</kbd> ثبت
+                <kbd>Ctrl+L</kbd> ردیف
+                <kbd>/</kbd> جستجو
+                <kbd>Esc</kbd> پاک‌سازی
+              </div>
+            </div>
+
+            <div class="coa-mode-tabs inv-tabs" role="tablist">
+              <button type="button" class="coa-mode active" data-sales-tab="sale" role="tab">فاکتور فروش</button>
+              <button type="button" class="coa-mode" data-sales-tab="purchase" role="tab">فاکتور خرید</button>
+              <button type="button" class="coa-mode" data-sales-tab="quick" role="tab">فروش سریع</button>
+              <button type="button" class="coa-mode" data-sales-tab="proforma" role="tab">پیش فاکتور</button>
+              <button type="button" class="coa-mode" data-sales-tab="settings" role="tab">تنظیمات</button>
+            </div>
+
+            <div class="scope-bar" id="invScopeBar"></div>
+
+            <div id="invDocView">
+              <div class="je-form inv-form" id="invForm">
+                <div class="je-edit-bar hidden" id="invEditBar">
+                  <span>در حال ویرایش <span id="invEditLabel"></span> — با «پاک‌سازی» یا Esc از ویرایش خارج شوید</span>
+                  <button type="button" class="btn btn-ghost btn-sm hidden" id="invBackToReport">بازگشت به گزارش</button>
+                </div>
+                <div class="inv-setup-note hidden" id="invSetupNote"></div>
+                <div class="form-grid inv-meta-grid">
+                  <label class="field">
+                    <span>تاریخ فاکتور</span>
+                    <input id="invDate" type="text" data-jalali placeholder="۱۴۰۵/۰۱/۰۱" />
+                  </label>
+                  <div class="field">
+                    <span id="invPartyLabel">مشتری</span>
+                    <div class="acc-combo">
+                      <input id="invParty" class="inv-code-input" type="text" autocomplete="off" placeholder="کد یا نام…" />
+                      <div class="acc-name"></div>
+                      <div class="acc-suggest hidden"></div>
+                    </div>
+                  </div>
+                  <label class="field field-span-2">
+                    <span>شرح فاکتور</span>
+                    <input id="invDesc" type="text" autocomplete="off" placeholder="اختیاری" />
+                  </label>
+                </div>
+
+                <div class="je-block inv-block">
+                  <div class="je-head">
+                    <span>ردیف‌های کالا</span>
+                    <span class="je-head-hint">کد یا نام کالا را بنویسید و Enter بزنید؛ تعداد می‌تواند اعشاری باشد (مثلاً ۲٫۵). دکمه کنار تخفیف بین «٪» و «ریال» جابه‌جا می‌شود.</span>
+                  </div>
+                  <div class="je-line-labels inv-line-labels" aria-hidden="true">
+                    <span>ردیف</span>
+                    <span>کالا</span>
+                    <span class="je-label-amount">تعداد</span>
+                    <span class="je-label-amount inv-col2">واحد دوم</span>
+                    <span class="je-label-amount">فی (ریال)</span>
+                    <span class="je-label-amount">تخفیف</span>
+                    <span class="je-label-amount">مبلغ (ریال)</span>
+                    <span>شرح ردیف</span>
+                    <span></span>
+                  </div>
+                  <div id="invLines" class="je-lines inv-lines"></div>
+                  <div class="je-foot inv-foot">
+                    <span class="je-foot-label">جمع ردیف‌ها</span>
+                    <strong class="je-foot-amt" id="invTotalQty">۰</strong>
+                    <span class="inv-col2"></span>
+                    <span></span>
+                    <strong class="je-foot-amt" id="invLinesDiscount">۰</strong>
+                    <strong class="je-foot-amt" id="invLinesTotal">۰</strong>
+                    <span></span>
+                    <span></span>
+                  </div>
+                  <div class="inv-summary">
+                    <div class="inv-sum-row">
+                      <span>تخفیف فاکتور</span>
+                      <div class="inv-disc">
+                        <input id="invDiscValue" class="inv-num" type="text" inputmode="decimal" dir="ltr" placeholder="۰" />
+                        <button type="button" class="inv-disc-kind" id="invDiscKind" data-kind="percent" title="تغییر بین درصد و مبلغ">٪</button>
+                      </div>
+                      <strong id="invSumDiscount">۰</strong>
+                    </div>
+                    <div class="inv-sum-row">
+                      <span>مبلغ پس از تخفیف</span>
+                      <span></span>
+                      <strong id="invSumNet">۰</strong>
+                    </div>
+                    <div class="inv-sum-row">
+                      <span>مالیات بر ارزش افزوده</span>
+                      <div class="inv-disc">
+                        <input id="invTaxRate" class="inv-num" type="text" inputmode="decimal" dir="ltr" placeholder="۰" />
+                        <span class="inv-disc-unit">٪</span>
+                      </div>
+                      <strong id="invSumTax">۰</strong>
+                    </div>
+                    <div class="inv-sum-row inv-sum-total">
+                      <span>مبلغ قابل پرداخت</span>
+                      <span></span>
+                      <strong id="invTotal">۰</strong>
+                    </div>
+                  </div>
+                  <p class="je-validate" id="invValidateMsg"></p>
+                  <div class="je-actions">
+                    <button id="invAddLineBtn" type="button" class="btn btn-ghost btn-sm">+ ردیف (Ctrl+L)</button>
+                    <button id="invResetBtn" type="button" class="btn btn-ghost btn-sm">پاک‌سازی</button>
+                    <button id="invSaveBtn" type="button" class="btn btn-primary">ثبت فاکتور (Ctrl+Enter)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="data-toolbar">
+                <label class="field data-search">
+                  <span class="sr-only">جستجو</span>
+                  <input id="invSearch" type="search" placeholder="جستجو شماره، طرف حساب، کالا، تاریخ…" />
+                </label>
+                <div class="export-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="invPrintListBtn">چاپ</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="invExcelBtn">اکسل</button>
+                </div>
+                <span class="muted data-count" id="invCount"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="invTable">
+                  <thead>
+                    <tr>
+                      <th>شماره</th>
+                      <th>تاریخ</th>
+                      <th id="invPartyCol">مشتری</th>
+                      <th>اقلام</th>
+                      <th>تخفیف</th>
+                      <th>مالیات</th>
+                      <th>مبلغ کل</th>
+                      <th>سند حسابداری</th>
+                      <th class="col-actions">عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invTableBody"></tbody>
+                </table>
+                <p class="muted table-empty hidden" id="invEmpty">فاکتوری ثبت نشده</p>
+              </div>
+            </div>
+
+            <div id="invSoonView" class="inv-soon hidden">
+              <strong id="invSoonTitle"></strong>
+              <p class="muted">این بخش در مرحله بعد پیاده‌سازی می‌شود. فعلاً فاکتور فروش و فاکتور خرید فعال است.</p>
+            </div>
+
+            <div id="invSettingsView" class="inv-settings hidden">
+              <p class="muted panel-lead">
+                مشتریان و تأمین‌کنندگان همان کدهای تفصیلی/شناور کدینگ هستند. برای هر فهرست مشخص کنید از تفصیلی‌های کدام معین خوانده شود
+                (برای معین «زیرمجموعه» تفصیلی‌های زیر همان معین، برای معین «شناور» کدهای شناور) و در صورت نیاز فقط کدهایی که با یک پیشوند شروع می‌شوند.
+                کالاها در «انبار › تعریف کالاها» تعریف می‌شوند.
+              </p>
+              <div class="inv-set-grid">
+                <fieldset class="inv-set-card">
+                  <legend>کالاها <small>مشترک فروش، خرید و انبار</small></legend>
+                  <label class="field">
+                    <span>معین پیش‌فرض موجودی کالا</span>
+                    <select id="setProductAcc"></select>
+                  </label>
+                  <p class="inv-set-preview" id="setProductPreview"></p>
+                </fieldset>
+
+                <fieldset class="inv-set-card">
+                  <legend>فاکتور فروش</legend>
+                  <label class="field">
+                    <span>معین مشتریان (حساب‌های دریافتنی)</span>
+                    <select id="setCustomerAcc"></select>
+                  </label>
+                  <label class="field">
+                    <span>فقط کدهای با پیشوند (اختیاری)</span>
+                    <input id="setCustomerPrefix" type="text" dir="ltr" autocomplete="off" />
+                  </label>
+                  <p class="inv-set-preview" id="setCustomerPreview"></p>
+                  <label class="field">
+                    <span>معین فروش (درآمد)</span>
+                    <select id="setSalesAcc"></select>
+                  </label>
+                  <label class="field">
+                    <span>معین تخفیفات فروش (اختیاری)</span>
+                    <select id="setSalesDiscountAcc"></select>
+                  </label>
+                  <p class="muted inv-set-hint">اگر انتخاب شود فروش با مبلغ ناخالص و تخفیف‌ها جداگانه در این معین ثبت می‌شوند؛ وگرنه فروش خالص از تخفیف ثبت می‌شود.</p>
+                  <label class="inv-check">
+                    <input id="setCogsEnabled" type="checkbox" />
+                    <span>ثبت بهای تمام‌شده کالای فروش‌رفته در همان سند (روش دائمی)</span>
+                  </label>
+                  <label class="field" id="setCogsField">
+                    <span>معین بهای تمام‌شده کالای فروش‌رفته</span>
+                    <select id="setCogsAcc"></select>
+                  </label>
+                </fieldset>
+
+                <fieldset class="inv-set-card">
+                  <legend>فاکتور خرید</legend>
+                  <label class="field">
+                    <span>معین تأمین‌کنندگان (حساب‌های پرداختنی)</span>
+                    <select id="setSupplierAcc"></select>
+                  </label>
+                  <label class="field">
+                    <span>فقط کدهای با پیشوند (اختیاری)</span>
+                    <input id="setSupplierPrefix" type="text" dir="ltr" autocomplete="off" />
+                  </label>
+                  <p class="inv-set-preview" id="setSupplierPreview"></p>
+                </fieldset>
+
+                <fieldset class="inv-set-card">
+                  <legend>مالیات بر ارزش افزوده</legend>
+                  <label class="field">
+                    <span>نرخ پیش‌فرض مالیات (درصد)</span>
+                    <input id="setTaxRate" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="مثلاً 10" />
+                  </label>
+                  <label class="field">
+                    <span>معین مالیات فروش (بدهی)</span>
+                    <select id="setSalesTaxAcc"></select>
+                  </label>
+                  <label class="field">
+                    <span>معین مالیات خرید (دارایی)</span>
+                    <select id="setPurchaseTaxAcc"></select>
+                  </label>
+                  <p class="muted inv-set-hint">این نرخ در فاکتورهای جدید می‌نشیند و در هر فاکتور قابل تغییر است. مالیات روی مبلغ پس از تخفیف حساب می‌شود.</p>
+                </fieldset>
+
+                <fieldset class="inv-set-card">
+                  <legend>واحدهای اندازه‌گیری</legend>
+                  <div class="field">
+                    <span>تعداد واحد هر کالا</span>
+                    <div class="inv-radios">
+                      <label class="inv-check"><input type="radio" name="setUnitsCount" value="1" /> <span>یک واحد (مثلاً فقط «عدد»)</span></label>
+                      <label class="inv-check"><input type="radio" name="setUnitsCount" value="2" /> <span>دو واحد (مثلاً «عدد» و «گرم») — موجودی با هر دو واحد نگهداری می‌شود</span></label>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <span>واحدهای تعریف‌شده</span>
+                    <div class="unit-list" id="setUnitList"></div>
+                  </div>
+                  <div class="unit-add">
+                    <input id="setUnitName" type="text" autocomplete="off" placeholder="واحد جدید، مثلاً مثقال" />
+                    <button type="button" class="btn btn-ghost btn-sm" id="setUnitAddBtn">افزودن واحد</button>
+                  </div>
+                  <p class="muted inv-set-hint">واحدها همین‌جا فوراً ذخیره می‌شوند و در «انبار › تعریف کالاها» از فهرست انتخاب می‌شوند. برای تغییر نام روی واحد بنویسید و Enter بزنید؛ واحدی که در کالایی استفاده شده حذف نمی‌شود.</p>
+                </fieldset>
+
+                <fieldset class="inv-set-card">
+                  <legend>انبار</legend>
+                  <div class="field">
+                    <span>روش ارزیابی موجودی (بهای تمام‌شده)</span>
+                    <div class="inv-radios">
+                      <label class="inv-check"><input type="radio" name="setCostMethod" value="average" /> <span>میانگین موزون متحرک</span></label>
+                      <label class="inv-check"><input type="radio" name="setCostMethod" value="fifo" /> <span>اولین صادره از اولین وارده (FIFO)</span></label>
+                      <label class="inv-check"><input type="radio" name="setCostMethod" value="lifo" /> <span>اولین صادره از آخرین وارده (LIFO)</span></label>
+                    </div>
+                  </div>
+                  <label class="inv-check">
+                    <input id="setAllowNegative" type="checkbox" />
+                    <span>اجازه فروش بیش از موجودی (موجودی منفی)</span>
+                  </label>
+                  <p class="muted inv-set-hint">کاردکس و گزارش موجودی همیشه با روش فعلی محاسبه می‌شوند؛ بهای تمام‌شده‌ای که قبلاً در سند فروش ثبت شده با تغییر روش عوض نمی‌شود مگر آن فاکتور دوباره ذخیره شود.</p>
+                </fieldset>
+              </div>
+
+              <div class="inv-set-doc" id="setPostingPreview"></div>
+
+              <fieldset class="inv-set-card shop-keys">
+                <legend>اتصال فروشگاه</legend>
+                <p class="muted inv-set-hint">فروشگاه با کلید <span dir="ltr">X-Api-Key</span> کالا و فاکتور سفارش‌های پرداخت‌شده را می‌فرستد. متن کامل کلید فقط یک‌بار، هنگام ساخت، نشان داده می‌شود.</p>
+                <div class="unit-add">
+                  <input id="shopKeyName" type="text" autocomplete="off" placeholder="نام کلید، مثلاً فروشگاه اصلی" />
+                  <button type="button" class="btn btn-ghost btn-sm" id="shopKeyCreateBtn">ساخت کلید</button>
+                </div>
+                <div id="shopKeyReveal" class="shop-key-reveal hidden">
+                  <p>این کلید را همین حالا کپی کنید. دوباره نمایش داده نمی‌شود.</p>
+                  <div class="unit-add">
+                    <input id="shopKeySecret" type="text" dir="ltr" readonly />
+                    <button type="button" class="btn btn-primary btn-sm" id="shopKeyCopyBtn">کپی</button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table" id="shopKeyTable">
+                    <thead>
+                      <tr>
+                        <th>نام</th>
+                        <th>پیشوند</th>
+                        <th>آخرین استفاده</th>
+                        <th>وضعیت</th>
+                        <th class="col-actions">عملیات</th>
+                      </tr>
+                    </thead>
+                    <tbody id="shopKeyBody"></tbody>
+                  </table>
+                  <p class="muted table-empty hidden" id="shopKeyEmpty"></p>
+                </div>
+              </fieldset>
+
+              <div class="je-actions">
+                <button id="setSaveBtn" type="button" class="btn btn-primary">ذخیره تنظیمات</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inventory -->
+        <section class="panel" id="panel-inventory" data-panel="inventory">
+          <div class="card rep-card">
+            <div class="card-head coa-head">
+              <h3>انبار</h3>
+              <div class="export-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="stockPrintBtn">چاپ</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="stockExcelBtn">اکسل</button>
+              </div>
+            </div>
+            <div class="scope-bar" id="stockScopeBar"></div>
+            <div class="coa-mode-tabs inv-tabs stock-tabs" role="tablist">
+              <button type="button" class="coa-mode active" data-stock-tab="stock" role="tab">موجودی و کاردکس</button>
+              <button type="button" class="coa-mode" data-stock-tab="products" role="tab">تعریف کالاها</button>
+              <button type="button" class="coa-mode" data-stock-tab="convert" role="tab">تبدیل کالا</button>
+            </div>
+
+            <div id="convView" class="prod-view hidden">
+              <div class="je-form conv-form" id="convForm">
+                <div class="je-edit-bar hidden" id="convEditBar">
+                  <span>در حال ویرایش سند تبدیل <span id="convEditLabel"></span> — با «پاک‌سازی» یا Esc از ویرایش خارج شوید</span>
+                  <button type="button" class="btn btn-ghost btn-sm hidden" id="convBackToReport">بازگشت به گزارش</button>
+                </div>
+                <div class="form-grid inv-meta-grid">
+                  <label class="field">
+                    <span>تاریخ تبدیل</span>
+                    <input id="convDate" type="text" data-jalali placeholder="۱۴۰۵/۰۱/۰۱" />
+                  </label>
+                  <label class="field field-span-2">
+                    <span>شرح</span>
+                    <input id="convDesc" type="text" autocomplete="off" placeholder="مثلاً برش ساچمه ۱۰ گرمی به ۵ گرمی" />
+                  </label>
+                </div>
+                <div class="conv-blocks">
+                  <div class="je-block conv-block" data-conv-dir="out">
+                    <div class="je-head">
+                      <span>کالاهای مصرفی <small class="muted">(از انبار خارج می‌شود)</small></span>
+                    </div>
+                    <div class="je-line-labels conv-line-labels" aria-hidden="true">
+                      <span>ردیف</span><span>کالا</span><span class="je-label-amount">تعداد</span>
+                      <span class="je-label-amount inv-col2">واحد دوم</span><span>شرح</span><span></span>
+                    </div>
+                    <div class="je-lines conv-lines" id="convOutLines"></div>
+                    <div class="conv-block-foot">
+                      <button type="button" class="btn btn-ghost btn-sm" data-conv-add="out">+ ردیف مصرفی</button>
+                      <span class="muted" id="convOutSum"></span>
+                    </div>
+                  </div>
+                  <div class="je-block conv-block" data-conv-dir="in">
+                    <div class="je-head">
+                      <span>کالاهای حاصل <small class="muted">(به انبار وارد می‌شود)</small></span>
+                    </div>
+                    <div class="je-line-labels conv-line-labels" aria-hidden="true">
+                      <span>ردیف</span><span>کالا</span><span class="je-label-amount">تعداد</span>
+                      <span class="je-label-amount inv-col2">واحد دوم</span><span>شرح</span><span></span>
+                    </div>
+                    <div class="je-lines conv-lines" id="convInLines"></div>
+                    <div class="conv-block-foot">
+                      <button type="button" class="btn btn-ghost btn-sm" data-conv-add="in">+ ردیف حاصل</button>
+                      <span class="muted" id="convInSum"></span>
+                    </div>
+                  </div>
+                </div>
+                <p class="inv-set-preview" id="convHint"></p>
+                <p class="je-validate" id="convValidateMsg"></p>
+                <div class="je-actions">
+                  <button id="convResetBtn" type="button" class="btn btn-ghost btn-sm">پاک‌سازی</button>
+                  <button id="convSaveBtn" type="button" class="btn btn-primary">ثبت سند تبدیل (Ctrl+Enter)</button>
+                </div>
+              </div>
+
+              <div class="data-toolbar">
+                <label class="field data-search">
+                  <span class="sr-only">جستجو</span>
+                  <input id="convSearch" type="search" placeholder="جستجو شماره، کالا، شرح…" />
+                </label>
+                <span class="muted data-count" id="convCount"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="convTable">
+                  <thead>
+                    <tr>
+                      <th>شماره</th>
+                      <th>تاریخ</th>
+                      <th>مصرفی</th>
+                      <th>حاصل</th>
+                      <th>بهای منتقل‌شده</th>
+                      <th>سند حسابداری</th>
+                      <th class="col-actions">عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="convTableBody"></tbody>
+                </table>
+                <p class="muted table-empty hidden" id="convEmpty"></p>
+              </div>
+            </div>
+
+            <div id="prodView" class="prod-view hidden">
+              <div class="je-form prod-form" id="prodForm">
+                <div class="je-edit-bar hidden" id="prodEditBar"><span>در حال ویرایش کالای <span id="prodEditLabel"></span> — با «پاک‌سازی» یا Esc از ویرایش خارج شوید</span></div>
+                <div class="form-grid form-grid-wide">
+                  <label class="field">
+                    <span>کد کالا</span>
+                    <input id="prodCode" type="text" dir="ltr" autocomplete="off" placeholder="مثلاً 1001" />
+                  </label>
+                  <label class="field">
+                    <span>نام کالا</span>
+                    <input id="prodName" type="text" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>واحد اصلی</span>
+                    <select id="prodUnit"></select>
+                  </label>
+                  <label class="field prod-unit2" id="prodUnit2Field">
+                    <span>واحد دوم (اختیاری)</span>
+                    <select id="prodUnit2"></select>
+                  </label>
+                  <label class="field prod-unit2" id="prodRatioField">
+                    <span id="prodRatioLabel">مقدار واحد دوم در هر واحد اصلی</span>
+                    <input id="prodRatio" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="مثلاً 5 — خالی: در هر ردیف وارد شود" />
+                  </label>
+                  <label class="field">
+                    <span>گروه کالا (اختیاری)</span>
+                    <input id="prodGroup" type="text" list="prodGroups" autocomplete="off" placeholder="مثلاً ساچمه نقره" />
+                    <datalist id="prodGroups"></datalist>
+                  </label>
+                  <label class="field">
+                    <span>معین موجودی کالا</span>
+                    <select id="prodAccount"></select>
+                  </label>
+                  <label class="field">
+                    <span>تفصیلی حسابداری</span>
+                    <select id="prodTafMode">
+                      <option value="none">بدون تفصیلی (فقط معین)</option>
+                      <option value="new">ساخت تفصیلی جدید با همین کد و نام</option>
+                      <option value="existing">اتصال به تفصیلی موجود</option>
+                    </select>
+                  </label>
+                  <div class="field hidden" id="prodTafField">
+                    <span>تفصیلی</span>
+                    <div class="acc-combo">
+                      <input id="prodTaf" class="inv-code-input" type="text" autocomplete="off" placeholder="کد یا نام تفصیلی…" />
+                      <div class="acc-name"></div>
+                      <div class="acc-suggest hidden"></div>
+                    </div>
+                  </div>
+                  <label class="field field-span-2">
+                    <span>توضیحات</span>
+                    <input id="prodDesc" type="text" autocomplete="off" placeholder="اختیاری" />
+                  </label>
+                  <label class="inv-check prod-active">
+                    <input id="prodActive" type="checkbox" checked />
+                    <span>فعال (در فاکتورها قابل انتخاب)</span>
+                  </label>
+                  <label class="inv-check prod-active">
+                    <input id="prodService" type="checkbox" />
+                    <span>کالای خدماتی (در موجودی، کاردکس و بهای تمام‌شده شرکت نمی‌کند؛ درآمد فروش را بستانکار می‌کند)</span>
+                  </label>
+                </div>
+                <p class="inv-set-preview" id="prodLinkHint"></p>
+                <div class="je-actions">
+                  <button id="prodResetBtn" type="button" class="btn btn-ghost btn-sm">پاک‌سازی</button>
+                  <button id="prodSaveBtn" type="button" class="btn btn-primary">ذخیره کالا (Ctrl+Enter)</button>
+                </div>
+              </div>
+
+              <div class="data-toolbar">
+                <label class="field data-search">
+                  <span class="sr-only">جستجو</span>
+                  <input id="prodSearch" type="search" placeholder="جستجو کد، نام، واحد…" />
+                </label>
+                <div class="export-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="prodExcelBtn">اکسل</button>
+                </div>
+                <span class="muted data-count" id="prodCount"></span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="prodTable">
+                  <thead>
+                    <tr>
+                      <th>کد</th>
+                      <th>نام کالا</th>
+                      <th>گروه</th>
+                      <th>واحد</th>
+                      <th>معین موجودی</th>
+                      <th>تفصیلی</th>
+                      <th>موجودی</th>
+                      <th>وضعیت</th>
+                      <th class="col-actions">عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prodTableBody"></tbody>
+                </table>
+                <p class="muted table-empty hidden" id="prodEmpty"></p>
+              </div>
+            </div>
+
+            <div id="stockView">
+            <div class="form-grid stock-filters">
+              <label class="field">
+                <span>از تاریخ</span>
+                <input id="stockFrom" type="text" data-jalali placeholder="۱۴۰۵/۰۱/۰۱" />
+              </label>
+              <label class="field">
+                <span>تا تاریخ</span>
+                <input id="stockTo" type="text" data-jalali placeholder="۱۴۰۵/۱۲/۲۹" />
+              </label>
+              <label class="field">
+                <span>جستجوی کالا</span>
+                <input id="stockSearch" type="search" placeholder="کد یا نام کالا…" />
+              </label>
+              <div class="field field-action">
+                <span>&nbsp;</span>
+                <button type="button" class="btn btn-primary" id="stockRunBtn">نمایش</button>
+              </div>
+            </div>
+            <div class="tb-presets stock-presets">
+              <button type="button" class="link-btn" data-stock-preset="year">کل سال مالی</button>
+              <button type="button" class="link-btn" data-stock-preset="today">از ابتدای سال تا امروز</button>
+              <button type="button" class="link-btn" data-stock-preset="all">از ابتدا تا امروز</button>
+              <label class="inv-check stock-hide-empty"><input type="checkbox" id="stockHideEmpty" /> <span>فقط کالاهای دارای گردش یا موجودی</span></label>
+            </div>
+            <div class="rep-banner">
+              <div>
+                <strong id="stockTitle">موجودی کالاها</strong>
+                <p class="muted" id="stockMeta">روی هر کالا کلیک کنید تا کاردکس آن باز شود</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="stockBackBtn">بازگشت به موجودی کالاها</button>
+            </div>
+            <p class="stock-summary hidden" id="stockSummary"></p>
+            <div class="table-wrap rep-table-wrap">
+              <table class="data-table rep-table stock-table">
+                <thead id="stockThead"></thead>
+                <tbody id="stockTbody"></tbody>
+                <tfoot id="stockTfoot"></tfoot>
+              </table>
+              <p class="muted table-empty hidden" id="stockEmpty"></p>
+            </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports -->
+        <section class="panel" id="panel-reports" data-panel="reports">
+          <div class="card rep-card">
+            <div class="card-head coa-head">
+              <h3>گزارش‌ها</h3>
+              <div class="export-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="repPrintBtn" disabled>چاپ</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="repExcelBtn" disabled>اکسل</button>
+              </div>
+            </div>
+
+            <div class="scope-bar" id="repScopeBar"></div>
+            <div class="form-grid rep-filters">
+              <label class="field" id="repAccountField">
+                <span>حساب (برای دفتر حساب): معین، تفصیلی یا شناور</span>
+                <select id="repAccount">
+                  <option value="">حساب معین / تفصیلی / شناور…</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="rep-tabs" role="tablist">
+              <button type="button" class="rep-tab" data-rep="journal">دفتر روزنامه</button>
+              <button type="button" class="rep-tab" data-rep="gl">دفتر کل</button>
+              <button type="button" class="rep-tab" data-rep="account">دفتر حساب</button>
+              <button type="button" class="rep-tab" data-rep="tb">تراز آزمایشی</button>
+              <button type="button" class="rep-tab" data-rep="is">سود و زیان</button>
+              <button type="button" class="rep-tab" data-rep="bs">ترازنامه</button>
+            </div>
+
+            <div class="rep-banner" id="repBanner">
+              <div>
+                <strong id="repTitle">گزارشی انتخاب نشده</strong>
+                <p class="muted" id="repMeta">سال مالی را انتخاب و یکی از گزارش‌ها را بزنید</p>
+              </div>
+              <span class="rep-summary" id="repSummary"></span>
+            </div>
+            <nav class="rep-crumbs hidden" id="repCrumbs" aria-label="مسیر گزارش"></nav>
+
+            <div class="table-wrap rep-table-wrap" id="repTableWrap">
+              <table class="data-table rep-table" id="repTable">
+                <thead id="repThead"></thead>
+                <tbody id="repTbody"></tbody>
+                <tfoot id="repTfoot"></tfoot>
+              </table>
+              <p class="muted table-empty" id="repEmpty">برای مشاهده گزارش، یکی از انواع بالا را انتخاب کنید</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/ui/jalali.js"></script>
+  <script src="/ui/sales.js"></script>
+  <script src="/ui/app.js"></script>
+</body>
+</html>

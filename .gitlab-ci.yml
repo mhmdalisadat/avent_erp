@@ -1,0 +1,52 @@
+include:
+  - project: 'isatispooya/ci-templates' 
+    file: '/.gitlab-ci.yml' 
+
+stages:
+  - build
+  - test
+  - deploy
+
+
+.variablestackprod: &var_prod
+  STACK_NAME: avent
+  APP_NAME: erp
+  IMAGE_NAME: $DOCKER_REGISTRY/avent_erp
+  DOCKER_COMPOSE_FILE: docker-compose.yml
+  EXECUTOR: docker
+
+
+
+
+build_prod:
+  extends: .build-temp
+  stage: build
+  tags:
+    - docker
+  variables:
+    <<: *var_prod
+    BRANCH_RULE: main
+
+
+
+
+
+deploy_prod:
+  extends: .deploy-ssh-temp   
+  stage: deploy
+  tags:
+    - docker
+  needs:
+    - build_prod
+  variables:
+    <<: *var_prod
+    BRANCH_RULE: main
+    ENV: production
+    ENV_URL: erp.aventco.ir
+    DOMAIN: erp.aventco.ir
+    NODE: isatis
+    APP_PORT: "3369"
+    DEPLOY_IP: "62.60.194.237"     
+    SSH_USER: root
+    SSH_PORT: "3369"
+    APP_ENV: production

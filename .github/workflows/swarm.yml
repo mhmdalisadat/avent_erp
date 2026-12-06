@@ -1,0 +1,87 @@
+name: Build and deploy AVENT ERP
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avent-erp-swarm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      image: ${{ steps.image.outputs.reference }}
+    env:
+      REGISTRY: registry.aventco.ir
+      REGISTRY_USER: ${{ vars.DOCKER_REGISTRY_USER }}
+      REGISTRY_PASSWORD: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and push image
+        id: image
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" == main ]]; then
+            repository="$REGISTRY/avent_erp"
+          else
+            repository="$REGISTRY/avent_dev_erp"
+          fi
+
+          printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+          metadata="$RUNNER_TEMP/avent-image.json"
+          docker buildx build --push \
+            --tag "$repository:$GITHUB_SHA" \
+            --metadata-file "$metadata" .
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$metadata")
+          printf 'reference=%s@%s\n' "$repository" "$digest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    if: github.ref_name == 'main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    env:
+      IMAGE: ${{ needs.build.outputs.image }}
+      REGISTRY_USER: ${{ vars.DOCKER_REGISTRY_USER }}
+      REGISTRY_PASSWORD: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
+      SWARM_HOST: ${{ vars.SWARM_HOST }}
+      SWARM_PORT: ${{ vars.SWARM_PORT || '22' }}
+      SWARM_USER: ${{ vars.SWARM_USER }}
+      SWARM_SSH_KEY: ${{ secrets.SWARM_SSH_KEY }}
+    steps:
+      - name: Update the existing Swarm service
+        shell: bash
+        run: |
+          : "${SWARM_HOST:?Set SWARM_HOST}" "${SWARM_USER:?Set SWARM_USER}"
+          : "${SWARM_SSH_KEY:?Set SWARM_SSH_KEY}"
+          service=avent_erp
+
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$SWARM_SSH_KEY" > ~/.ssh/avent-deploy
+          printf '%s\n' 'Host *' '  BatchMode yes' '  StrictHostKeyChecking accept-new' \
+            '  ConnectTimeout 15' '  IdentitiesOnly yes' '  IdentityFile ~/.ssh/avent-deploy' > ~/.ssh/config
+
+          printf '%s' "$REGISTRY_PASSWORD" | docker login registry.aventco.ir -u "$REGISTRY_USER" --password-stdin
+          export DOCKER_HOST="ssh://$SWARM_USER@$SWARM_HOST:$SWARM_PORT"
+          # Update the image while preserving the service runtime environment.
+          docker service update --detach=false --with-registry-auth \
+            --update-failure-action rollback --image "$IMAGE" "$service"
+
+          deployed_image=$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$service")
+          update_state=$(docker service inspect --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}' "$service")
+          if [[ "$deployed_image" != "$IMAGE" || ( -n "$update_state" && "$update_state" != completed ) ]]; then
+            printf 'Deployment verification failed for %s (state: %s)\n' "$service" "$update_state" >&2
+            exit 1
+          fi

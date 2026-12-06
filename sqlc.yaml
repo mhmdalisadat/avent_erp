@@ -1,0 +1,30 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries:
+      - "db/queries/identity"
+      - "db/queries/organization"
+      - "db/queries/fiscal"
+      - "db/queries/accounts"
+      - "db/queries/tafzili"
+      - "db/queries/journal"
+      - "db/queries/ledger"
+      - "db/queries/reports"
+      - "db/queries/invoicing"
+      - "db/queries/integrations"
+    schema: "db/migrations"
+    gen:
+      go:
+        package: "sqlc"
+        out: "internal/platform/db/sqlc"
+        sql_package: "pgx/v5"
+        emit_json_tags: true
+        emit_empty_slices: true
+        emit_pointers_for_null_types: true
+        overrides:
+          - db_type: "uuid"
+            go_type: "github.com/google/uuid.UUID"
+          - db_type: "timestamptz"
+            go_type: "time.Time"
+          - db_type: "date"
+            go_type: "time.Time"

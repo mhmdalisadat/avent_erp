@@ -1,0 +1,3026 @@
+basePath: /
+definitions:
+  accounts.AccountType:
+    enum:
+    - asset
+    - liability
+    - equity
+    - revenue
+    - expense
+    - memorandum
+    - custom
+    type: string
+    x-enum-comments:
+      TypeMemorandum: انتظامی
+    x-enum-varnames:
+    - TypeAsset
+    - TypeLiability
+    - TypeEquity
+    - TypeRevenue
+    - TypeExpense
+    - TypeMemorandum
+    - TypeCustom
+  accounts.CreateInput:
+    properties:
+      account_type:
+        allOf:
+        - $ref: '#/definitions/accounts.AccountType'
+        description: AccountType may be omitted when CustomTypeID is set; it then
+          takes the custom type's base.
+        enum:
+        - asset
+        - liability
+        - equity
+        - revenue
+        - expense
+        - memorandum
+        example: asset
+      code:
+        example: "1100"
+        type: string
+      custom_type_id:
+        example: 22222222-2222-2222-2222-222222222222
+        type: string
+      level:
+        allOf:
+        - $ref: '#/definitions/accounts.Level'
+        enum:
+        - group
+        - ledger
+        example: ledger
+      name:
+        example: صندوق
+        type: string
+      parent_id:
+        example: 11111111-1111-1111-1111-111111111111
+        type: string
+      tafzili_mode:
+        allOf:
+        - $ref: '#/definitions/accounts.TafziliMode'
+        enum:
+        - floating
+        - nested
+        example: floating
+    type: object
+  accounts.CustomTypeInput:
+    properties:
+      base_type:
+        allOf:
+        - $ref: '#/definitions/accounts.AccountType'
+        description: |-
+          BaseType "custom" (the default) makes an independent group beside the six standard ones;
+          a standard type makes a subtype of it.
+        enum:
+        - custom
+        - asset
+        - liability
+        - equity
+        - revenue
+        - expense
+        - memorandum
+        example: custom
+      name:
+        example: واریزی‌های نامشخص
+        type: string
+      nature:
+        allOf:
+        - $ref: '#/definitions/accounts.Nature'
+        description: Nature defaults to the base type's usual side when omitted.
+        enum:
+        - debit
+        - credit
+        - none
+        example: credit
+    type: object
+  accounts.CustomTypeUpdateInput:
+    properties:
+      base_type:
+        allOf:
+        - $ref: '#/definitions/accounts.AccountType'
+        enum:
+        - custom
+        - asset
+        - liability
+        - equity
+        - revenue
+        - expense
+        - memorandum
+        example: custom
+      name:
+        example: واریزی‌های نامشخص
+        type: string
+      nature:
+        allOf:
+        - $ref: '#/definitions/accounts.Nature'
+        enum:
+        - debit
+        - credit
+        - none
+        example: credit
+    type: object
+  accounts.Level:
+    enum:
+    - group
+    - ledger
+    type: string
+    x-enum-comments:
+      LevelGroup: کل — کد یکتا در سازمان
+      LevelLedger: معین — سندپذیر؛ کد یکتا زیر همان کل
+    x-enum-varnames:
+    - LevelGroup
+    - LevelLedger
+  accounts.Nature:
+    enum:
+    - debit
+    - credit
+    - none
+    type: string
+    x-enum-comments:
+      NatureNone: either side
+    x-enum-varnames:
+    - NatureDebit
+    - NatureCredit
+    - NatureNone
+  accounts.TafziliMode:
+    enum:
+    - floating
+    - nested
+    type: string
+    x-enum-comments:
+      TafziliFloating: any تفصیلی from the shared catalog
+      TafziliNested: only تفصیلی defined under this معین
+    x-enum-varnames:
+    - TafziliFloating
+    - TafziliNested
+  accounts.UpdateInput:
+    properties:
+      code:
+        example: "1101"
+        type: string
+      custom_type_id:
+        description: CustomTypeID "" clears the custom type; its base must equal the
+          account's type.
+        example: 22222222-2222-2222-2222-222222222222
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: صندوق فروشگاه
+        type: string
+      tafzili_mode:
+        allOf:
+        - $ref: '#/definitions/accounts.TafziliMode'
+        enum:
+        - floating
+        - nested
+        example: nested
+    type: object
+  fiscal.CreateInput:
+    properties:
+      end_date:
+        example: "2027-03-20"
+        type: string
+      name:
+        example: "1405"
+        type: string
+      start_date:
+        example: "2026-03-21"
+        type: string
+    type: object
+  fiscal.UpdateInput:
+    properties:
+      end_date:
+        example: "2027-03-20"
+        type: string
+      name:
+        example: "1405"
+        type: string
+      start_date:
+        example: "2026-03-21"
+        type: string
+    type: object
+  httpx.Bilingual:
+    properties:
+      en:
+        example: OK
+        type: string
+      fa:
+        example: موفق
+        type: string
+    type: object
+  httpx.Envelope:
+    properties:
+      data: {}
+      error_code:
+        example: INVALID_INPUT
+        type: string
+      message:
+        $ref: '#/definitions/httpx.Bilingual'
+      status_code:
+        example: 200
+        type: integer
+      success:
+        example: true
+        type: boolean
+    type: object
+  identity.LoginInput:
+    properties:
+      password:
+        example: password123
+        type: string
+      phone:
+        example: "09121234567"
+        type: string
+    type: object
+  identity.RegisterInput:
+    properties:
+      full_name:
+        example: علی رضایی
+        type: string
+      password:
+        example: password123
+        type: string
+      phone:
+        example: "09121234567"
+        type: string
+    type: object
+  integrations.APIKey:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      key_prefix:
+        type: string
+      last_used_at:
+        type: string
+      name:
+        type: string
+      revoked_at:
+        type: string
+      source:
+        type: string
+    type: object
+  integrations.APIKeyCreated:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      key:
+        type: string
+      key_prefix:
+        type: string
+      name:
+        type: string
+      source:
+        type: string
+    type: object
+  integrations.CreateKeyInput:
+    properties:
+      name:
+        example: فروشگاه
+        type: string
+      source:
+        enum:
+        - shop
+        example: shop
+        type: string
+    type: object
+  integrations.IDCode:
+    properties:
+      code:
+        type: string
+      id:
+        type: string
+    type: object
+  integrations.InvoiceRef:
+    properties:
+      id:
+        type: string
+      invoice_no:
+        type: integer
+      total_amount:
+        type: integer
+    type: object
+  integrations.ShopCustomer:
+    properties:
+      external_id:
+        type: string
+      name:
+        type: string
+      national_id:
+        type: string
+      phone:
+        type: string
+    type: object
+  integrations.ShopInvoice:
+    properties:
+      coupon_code:
+        type: string
+      customer:
+        $ref: '#/definitions/integrations.ShopCustomer'
+      description:
+        type: string
+      discount_amount:
+        type: integer
+      invoice_date:
+        type: string
+      lines:
+        items:
+          $ref: '#/definitions/integrations.ShopLine'
+        type: array
+      order_id:
+        type: integer
+      tax_rate:
+        type: number
+      total_amount:
+        type: integer
+    type: object
+  integrations.ShopLine:
+    properties:
+      name:
+        type: string
+      product_external_id:
+        type: string
+      quantity:
+        type: number
+      service_code:
+        type: string
+      unit_price:
+        type: integer
+    type: object
+  integrations.ShopProduct:
+    properties:
+      code:
+        type: string
+      group:
+        type: string
+      is_active:
+        type: boolean
+      kind:
+        type: string
+      metal:
+        type: string
+      name:
+        type: string
+      purity:
+        type: string
+      slug:
+        type: string
+      unit:
+        type: string
+      unit2:
+        type: string
+      unit2_ratio:
+        type: number
+      weight_gram:
+        type: number
+    type: object
+  invoicing.Conversion:
+    properties:
+      conversion_date:
+        type: string
+      conversion_no:
+        type: integer
+      created_at:
+        type: string
+      description:
+        type: string
+      fiscal_year_id:
+        type: string
+      id:
+        type: string
+      inputs:
+        items:
+          $ref: '#/definitions/invoicing.ConversionLine'
+        type: array
+      journal_entry_id:
+        type: string
+      journal_entry_no:
+        type: integer
+      organization_id:
+        type: string
+      outputs:
+        items:
+          $ref: '#/definitions/invoicing.ConversionLine'
+        type: array
+      total_cost:
+        description: TotalCost is the cost consumed by the inputs and handed to the
+          outputs.
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  invoicing.ConversionInput:
+    properties:
+      conversion_date:
+        example: "2026-04-01"
+        type: string
+      description:
+        type: string
+      fiscal_year_id:
+        type: string
+      inputs:
+        items:
+          $ref: '#/definitions/invoicing.ConversionLineInput'
+        type: array
+      outputs:
+        items:
+          $ref: '#/definitions/invoicing.ConversionLineInput'
+        type: array
+    type: object
+  invoicing.ConversionLine:
+    properties:
+      cost_amount:
+        type: integer
+      description:
+        type: string
+      id:
+        type: string
+      line_no:
+        type: integer
+      product_id:
+        type: string
+      quantity:
+        type: number
+      quantity2:
+        type: number
+    type: object
+  invoicing.ConversionLineInput:
+    properties:
+      description:
+        type: string
+      product_id:
+        type: string
+      quantity:
+        example: 1
+        type: number
+      quantity2:
+        description: Quantity2 is the amount in the product's second unit; omit to
+          use its default ratio.
+        example: 10
+        type: number
+    type: object
+  invoicing.CostMethod:
+    enum:
+    - average
+    - fifo
+    - lifo
+    type: string
+    x-enum-varnames:
+    - MethodAverage
+    - MethodFIFO
+    - MethodLIFO
+  invoicing.DiscountKind:
+    enum:
+    - amount
+    - percent
+    type: string
+    x-enum-varnames:
+    - DiscountAmount
+    - DiscountPercent
+  invoicing.Invoice:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      discount_amount:
+        type: integer
+      discount_kind:
+        allOf:
+        - $ref: '#/definitions/invoicing.DiscountKind'
+        description: 'Invoice-level discount: value is rials for "amount" and a percent
+          for "percent".'
+        enum:
+        - amount
+        - percent
+      discount_value:
+        type: number
+      fiscal_year_id:
+        type: string
+      id:
+        type: string
+      invoice_date:
+        type: string
+      invoice_no:
+        type: integer
+      journal_entry_id:
+        type: string
+      journal_entry_no:
+        type: integer
+      kind:
+        $ref: '#/definitions/invoicing.Kind'
+      lines:
+        items:
+          $ref: '#/definitions/invoicing.Line'
+        type: array
+      lines_discount:
+        description: LinesDiscount is the sum of the lines' own discounts.
+        type: integer
+      organization_id:
+        type: string
+      party_account_id:
+        type: string
+      party_id:
+        type: string
+      subtotal_amount:
+        description: SubtotalAmount is the sum of line gross amounts (quantity × unit
+          price).
+        type: integer
+      tax_amount:
+        type: integer
+      tax_rate:
+        type: number
+      total_amount:
+        description: 'TotalAmount is what the party owes: net of all discounts plus
+          tax.'
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  invoicing.Kardex:
+    properties:
+      code:
+        type: string
+      costing_method:
+        $ref: '#/definitions/invoicing.CostMethod'
+      name:
+        type: string
+      product_id:
+        type: string
+      rows:
+        items:
+          $ref: '#/definitions/invoicing.KardexRow'
+        type: array
+      unit:
+        type: string
+      unit2:
+        type: string
+    type: object
+  invoicing.KardexRow:
+    properties:
+      balance_qty:
+        type: number
+      balance_qty2:
+        type: number
+      balance_rate:
+        type: integer
+      balance_value:
+        type: integer
+      date:
+        type: string
+      in_qty:
+        type: number
+      in_qty2:
+        type: number
+      in_rate:
+        type: integer
+      in_value:
+        type: integer
+      invoice_id:
+        type: string
+      invoice_no:
+        type: integer
+      kind:
+        enum:
+        - opening
+        - purchase
+        - sale
+        - conversion
+        type: string
+      out_qty:
+        type: number
+      out_qty2:
+        type: number
+      out_rate:
+        type: integer
+      out_value:
+        type: integer
+      party_id:
+        type: string
+      party_name:
+        type: string
+      sale_amount:
+        type: integer
+    type: object
+  invoicing.Kind:
+    enum:
+    - sale
+    - purchase
+    - conversion
+    type: string
+    x-enum-varnames:
+    - KindSale
+    - KindPurchase
+    - KindConversion
+  invoicing.Line:
+    properties:
+      amount:
+        description: Amount is the net line amount before tax.
+        type: integer
+      cost_amount:
+        type: integer
+      description:
+        type: string
+      discount_amount:
+        description: DiscountAmount is the line's own discount; InvoiceDiscountShare
+          its part of the invoice discount.
+        type: integer
+      discount_kind:
+        allOf:
+        - $ref: '#/definitions/invoicing.DiscountKind'
+        enum:
+        - amount
+        - percent
+      discount_value:
+        type: number
+      gross_amount:
+        type: integer
+      id:
+        type: string
+      invoice_discount_share:
+        type: integer
+      line_no:
+        type: integer
+      product_id:
+        type: string
+      quantity:
+        type: number
+      quantity2:
+        description: Quantity2 is the amount in the product's second unit (0 when
+          it has none).
+        type: number
+      unit_price:
+        type: integer
+    type: object
+  invoicing.LineInput:
+    properties:
+      description:
+        type: string
+      discount_kind:
+        allOf:
+        - $ref: '#/definitions/invoicing.DiscountKind'
+        description: DiscountValue is a percent for kind "percent" and rials for kind
+          "amount".
+        enum:
+        - amount
+        - percent
+      discount_value:
+        type: number
+      product_id:
+        type: string
+      quantity:
+        example: 2.5
+        type: number
+      quantity2:
+        description: |-
+          Quantity2 is the amount in the product's second unit; omit (or 0) to use quantity × the
+          product's default ratio.
+        example: 12.5
+        type: number
+      unit_price:
+        example: 1500000
+        type: integer
+    type: object
+  invoicing.Product:
+    properties:
+      account_id:
+        type: string
+      code:
+        type: string
+      created_at:
+        type: string
+      description:
+        type: string
+      group:
+        type: string
+      id:
+        type: string
+      in_use:
+        type: boolean
+      is_active:
+        type: boolean
+      is_service:
+        description: 'IsService marks a non-stock item (shipping, fees): it credits
+          sales but never moves inventory.'
+        type: boolean
+      name:
+        type: string
+      tafzili_id:
+        type: string
+      unit:
+        type: string
+      unit_id:
+        type: string
+      unit2:
+        type: string
+      unit2_id:
+        type: string
+      unit2_ratio:
+        description: |-
+          Unit2Ratio is the default amount of the second unit in one main unit (5 g per pellet);
+          0 means it is entered on every line.
+        type: number
+      updated_at:
+        type: string
+    type: object
+  invoicing.ProductInput:
+    properties:
+      account_id:
+        description: AccountID is the inventory معین; omit to use the default «معین
+          کالاها» of the settings.
+        type: string
+      code:
+        example: "1001"
+        type: string
+      create_tafzili:
+        description: |-
+          CreateTafzili makes a تفصیلی with the product's code and name (under the inventory معین
+          when it is nested, otherwise in the floating catalog) and links it.
+        type: boolean
+      description:
+        type: string
+      group:
+        description: Group gathers products in the stock report (e.g. all pellets).
+        example: ساچمه نقره
+        type: string
+      is_active:
+        type: boolean
+      is_service:
+        description: IsService, when set, marks a non-stock item. Omit on update to
+          leave the flag unchanged.
+        type: boolean
+      name:
+        example: ساچمه نقره ۵ گرمی
+        type: string
+      tafzili_id:
+        type: string
+      unit_id:
+        type: string
+      unit2_id:
+        description: Unit2ID is an optional second unit; Unit2Ratio its default amount
+          in one main unit.
+        type: string
+      unit2_ratio:
+        example: 5
+        type: number
+    type: object
+  invoicing.Settings:
+    properties:
+      allow_negative_stock:
+        type: boolean
+      cogs_account_id:
+        type: string
+      cogs_enabled:
+        description: CogsEnabled also posts cost of goods sold (debit CogsAccountID,
+          credit the product معین).
+        type: boolean
+      costing_method:
+        allOf:
+        - $ref: '#/definitions/invoicing.CostMethod'
+        enum:
+        - fifo
+        - lifo
+        - average
+      customer_account_id:
+        type: string
+      customer_code_prefix:
+        type: string
+      product_account_id:
+        type: string
+      purchase_tax_account_id:
+        type: string
+      sales_account_id:
+        description: SalesAccountID is the revenue معین credited by a sale invoice.
+        type: string
+      sales_discount_account_id:
+        description: SalesDiscountAccountID, when set, receives sale discounts and
+          sales are credited gross.
+        type: string
+      sales_tax_account_id:
+        type: string
+      supplier_account_id:
+        type: string
+      supplier_code_prefix:
+        type: string
+      tax_rate:
+        description: TaxRate is the default VAT percent of new invoices (e.g. 10).
+        example: 10
+        type: number
+      units_count:
+        description: UnitsCount is 2 when products may carry a second unit (e.g. counted
+          and weighed).
+        enum:
+        - 1
+        - 2
+        example: 2
+        type: integer
+    type: object
+  invoicing.StockRow:
+    properties:
+      avg_cost:
+        type: integer
+      balance_qty:
+        type: number
+      balance_qty2:
+        type: number
+      balance_value:
+        type: integer
+      code:
+        type: string
+      group:
+        type: string
+      in_qty:
+        type: number
+      in_qty2:
+        type: number
+      in_rate:
+        type: integer
+      in_value:
+        type: integer
+      is_active:
+        type: boolean
+      name:
+        type: string
+      opening_qty:
+        type: number
+      opening_qty2:
+        type: number
+      opening_value:
+        type: integer
+      out_cost:
+        type: integer
+      out_qty:
+        type: number
+      out_qty2:
+        type: number
+      product_id:
+        type: string
+      sales_amount:
+        type: integer
+      unit:
+        type: string
+      unit2:
+        type: string
+    type: object
+  invoicing.Unit:
+    properties:
+      id:
+        type: string
+      in_use:
+        type: boolean
+      name:
+        type: string
+    type: object
+  invoicing.UnitInput:
+    properties:
+      name:
+        example: گرم
+        type: string
+    type: object
+  invoicing.UpsertInput:
+    properties:
+      description:
+        type: string
+      discount_kind:
+        allOf:
+        - $ref: '#/definitions/invoicing.DiscountKind'
+        enum:
+        - amount
+        - percent
+      discount_value:
+        type: number
+      fiscal_year_id:
+        type: string
+      invoice_date:
+        example: "2026-04-01"
+        type: string
+      kind:
+        allOf:
+        - $ref: '#/definitions/invoicing.Kind'
+        enum:
+        - sale
+        - purchase
+        example: sale
+      lines:
+        items:
+          $ref: '#/definitions/invoicing.LineInput'
+        type: array
+      party_id:
+        type: string
+      tax_rate:
+        description: TaxRate is the VAT percent of this invoice; omit to use the settings
+          default.
+        example: 10
+        type: number
+    type: object
+  journal.LineInput:
+    properties:
+      account_id:
+        type: string
+      credit:
+        example: 0
+        type: integer
+      debit:
+        example: 10000000
+        type: integer
+      description:
+        type: string
+      tafzili_id:
+        type: string
+    type: object
+  journal.UpsertInput:
+    properties:
+      description:
+        example: فروش نقدی
+        type: string
+      entry_date:
+        example: "2026-04-01"
+        type: string
+      fiscal_year_id:
+        type: string
+      lines:
+        items:
+          $ref: '#/definitions/journal.LineInput'
+        type: array
+    type: object
+  organization.AddMemberInput:
+    properties:
+      role:
+        allOf:
+        - $ref: '#/definitions/organization.Role'
+        enum:
+        - admin
+        - member
+        example: member
+      user_id:
+        example: 11111111-1111-1111-1111-111111111111
+        type: string
+    type: object
+  organization.CreateOrgInput:
+    properties:
+      name:
+        example: فروشگاه اونت
+        type: string
+    type: object
+  organization.Role:
+    enum:
+    - owner
+    - admin
+    - member
+    type: string
+    x-enum-varnames:
+    - RoleOwner
+    - RoleAdmin
+    - RoleMember
+  organization.UpdateOrgInput:
+    properties:
+      name:
+        example: فروشگاه علی
+        type: string
+    type: object
+  tafzili.CreateInput:
+    properties:
+      account_id:
+        description: AccountID nests the تفصیلی under a معین in nested mode; omit
+          for the floating catalog.
+        example: 11111111-1111-1111-1111-111111111111
+        type: string
+      code:
+        example: "1101"
+        type: string
+      name:
+        example: صندوق اصلی
+        type: string
+    type: object
+  tafzili.UpdateInput:
+    properties:
+      code:
+        type: string
+      is_active:
+        type: boolean
+      name:
+        type: string
+    type: object
+host: erp.aventco.ir
+info:
+  contact:
+    email: support@avent.local
+    name: AventERP
+  description: Modular ERP accounting core — Phase 5 Financial Reports.
+  license:
+    name: Proprietary
+  termsOfService: http://swagger.io/terms/
+  title: AventERP API
+  version: "1.0"
+paths:
+  /api/v1/account-types/{id}:
+    delete:
+      parameters:
+      - description: Custom type ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete custom account type
+      tags:
+      - accounts
+    patch:
+      consumes:
+      - application/json
+      description: The base type can only change while no account uses the type.
+      parameters:
+      - description: Custom type ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Patch payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/accounts.CustomTypeUpdateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update custom account type
+      tags:
+      - accounts
+  /api/v1/accounts/{id}:
+    delete:
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete account
+      tags:
+      - accounts
+    get:
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get account
+      tags:
+      - accounts
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Account ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Patch payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/accounts.UpdateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update account
+      tags:
+      - accounts
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate and return JWT
+      parameters:
+      - description: Login payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/identity.LoginInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      summary: Login
+      tags:
+      - auth
+  /api/v1/auth/me:
+    get:
+      description: Return the authenticated user profile
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Current user
+      tags:
+      - auth
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account and return JWT
+      parameters:
+      - description: Register payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/identity.RegisterInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      summary: Register user
+      tags:
+      - auth
+  /api/v1/fiscal-years/{id}:
+    get:
+      parameters:
+      - description: Fiscal year ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get fiscal year
+      tags:
+      - fiscal-years
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Fiscal year ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fiscal year payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/fiscal.UpdateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update fiscal year
+      tags:
+      - fiscal-years
+  /api/v1/fiscal-years/{id}/close:
+    post:
+      parameters:
+      - description: Fiscal year ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Close fiscal year
+      tags:
+      - fiscal-years
+  /api/v1/fiscal-years/{id}/open:
+    post:
+      parameters:
+      - description: Fiscal year ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Open fiscal year
+      tags:
+      - fiscal-years
+  /api/v1/integration-keys/{id}:
+    delete:
+      parameters:
+      - description: Key ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/integrations.APIKey'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Revoke an integration key
+      tags:
+      - integrations
+  /api/v1/integrations/shop/invoices/{order_id}:
+    delete:
+      parameters:
+      - description: Shop order id
+        in: path
+        name: order_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - ApiKeyAuth: []
+      summary: Cancel a shop order invoice
+      tags:
+      - integrations
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Shop order id
+        in: path
+        name: order_id
+        required: true
+        type: string
+      - description: Order
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/integrations.ShopInvoice'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/integrations.InvoiceRef'
+              type: object
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/integrations.InvoiceRef'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - ApiKeyAuth: []
+      summary: Post a paid shop order as a sale invoice (idempotent)
+      tags:
+      - integrations
+  /api/v1/integrations/shop/products/{external_id}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Shop product id
+        in: path
+        name: external_id
+        required: true
+        type: string
+      - description: Product
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/integrations.ShopProduct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/integrations.IDCode'
+              type: object
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/integrations.IDCode'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - ApiKeyAuth: []
+      summary: Create or update a shop product
+      tags:
+      - integrations
+  /api/v1/invoices/{id}:
+    delete:
+      parameters:
+      - description: Invoice ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete invoice and its journal entry
+      tags:
+      - invoicing
+    get:
+      parameters:
+      - description: Invoice ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Invoice'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get invoice
+      tags:
+      - invoicing
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Invoice ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Invoice (kind is kept)
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.UpsertInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Invoice'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update invoice and rewrite its journal entry
+      tags:
+      - invoicing
+  /api/v1/journal-entries/{id}:
+    delete:
+      parameters:
+      - description: Entry ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete journal entry (fiscal year must be open)
+      tags:
+      - journal
+    get:
+      parameters:
+      - description: Entry ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get journal entry
+      tags:
+      - journal
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Entry ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Entry payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/journal.UpsertInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update journal entry
+      tags:
+      - journal
+  /api/v1/journal-entries/{id}/post:
+    post:
+      parameters:
+      - description: Entry ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Post journal entry
+      tags:
+      - journal
+  /api/v1/organizations:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List my organizations
+      tags:
+      - organizations
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/organization.CreateOrgInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create organization
+      tags:
+      - organizations
+  /api/v1/organizations/{id}:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get organization
+      tags:
+      - organizations
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Organization payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/organization.UpdateOrgInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update organization
+      tags:
+      - organizations
+  /api/v1/organizations/{id}/members:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List organization members
+      tags:
+      - organizations
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Member payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/organization.AddMemberInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Add organization member
+      tags:
+      - organizations
+  /api/v1/organizations/{orgID}/account-types:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List custom account types
+      tags:
+      - accounts
+    post:
+      consumes:
+      - application/json
+      description: Organization-defined type (e.g. «بانک») on top of a base nature;
+        reports keep using the base.
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Custom type payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/accounts.CustomTypeInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create custom account type
+      tags:
+      - accounts
+  /api/v1/organizations/{orgID}/accounts:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List accounts
+      tags:
+      - accounts
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Account payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/accounts.CreateInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create account
+      tags:
+      - accounts
+  /api/v1/organizations/{orgID}/fiscal-years:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List fiscal years
+      tags:
+      - fiscal-years
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/fiscal.CreateInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create fiscal year
+      tags:
+      - fiscal-years
+  /api/v1/organizations/{orgID}/integration-keys:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/integrations.APIKey'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List integration keys (without the secret)
+      tags:
+      - integrations
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Key
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/integrations.CreateKeyInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/integrations.APIKeyCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create a shop API key (the secret is returned only once)
+      tags:
+      - integrations
+  /api/v1/organizations/{orgID}/inventory/kardex:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Product ID
+        in: query
+        name: product_id
+        required: true
+        type: string
+      - description: From date (YYYY-MM-DD)
+        in: query
+        name: from
+        type: string
+      - description: To date (YYYY-MM-DD)
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Kardex'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Kardex of one product
+      tags:
+      - inventory
+  /api/v1/organizations/{orgID}/inventory/stock:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: From date (YYYY-MM-DD)
+        in: query
+        name: from
+        type: string
+      - description: To date (YYYY-MM-DD)
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/invoicing.StockRow'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Stock summary per product (opening, in, out, balance under the costing
+        method)
+      tags:
+      - inventory
+  /api/v1/organizations/{orgID}/invoice-settings:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Settings'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get invoice settings (code links of products, customers, suppliers
+        and postings)
+      tags:
+      - invoicing
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.Settings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Settings'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Replace invoice settings
+      tags:
+      - invoicing
+  /api/v1/organizations/{orgID}/invoices:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      - description: sale or purchase
+        in: query
+        name: kind
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/invoicing.Invoice'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List invoices of a kind in a fiscal year
+      tags:
+      - invoicing
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Invoice
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.UpsertInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Invoice'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create a sale or purchase invoice and post its journal entry
+      tags:
+      - invoicing
+  /api/v1/organizations/{orgID}/journal-entries:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List journal entries
+      tags:
+      - journal
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Entry payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/journal.UpsertInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create journal entry (posted)
+      tags:
+      - journal
+  /api/v1/organizations/{orgID}/ledger/accounts/{accountID}:
+    get:
+      description: Movements and running balance for one account in a fiscal year
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Account ID
+        in: path
+        name: accountID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      - description: Only lines of this تفصیلی/شناور ID, or 'none' for lines without
+          تفصیلی
+        in: query
+        name: tafzili_id
+        type: string
+      - description: 'Range start YYYY-MM-DD (default: fiscal year start)'
+        in: query
+        name: from_date
+        type: string
+      - description: 'Range end YYYY-MM-DD (default: fiscal year end)'
+        in: query
+        name: to_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Account ledger (statement)
+      tags:
+      - ledger
+  /api/v1/organizations/{orgID}/ledger/summary:
+    get:
+      description: Opening/period/closing balances per postable account (computed
+        from journal)
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Ledger summary for fiscal year
+      tags:
+      - ledger
+  /api/v1/organizations/{orgID}/ledger/tafzili/{tafziliID}:
+    get:
+      description: Movements and running balance of one تفصیلی/شناور across every
+        ledger it was posted on
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Tafzili ID
+        in: path
+        name: tafziliID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      - description: 'Range start YYYY-MM-DD (default: fiscal year start)'
+        in: query
+        name: from_date
+        type: string
+      - description: 'Range end YYYY-MM-DD (default: fiscal year end)'
+        in: query
+        name: to_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Tafzili ledger (statement of a تفصیلی/شناور)
+      tags:
+      - ledger
+  /api/v1/organizations/{orgID}/products:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/invoicing.Product'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List warehouse products
+      tags:
+      - inventory
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Product
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.ProductInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Product'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Define a product (code, unit and its link to the chart of accounts)
+      tags:
+      - inventory
+  /api/v1/organizations/{orgID}/reports/balance-sheet:
+    get:
+      description: Assets = Liabilities + Equity + Net Income
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Balance sheet (ترازنامه)
+      tags:
+      - reports
+  /api/v1/organizations/{orgID}/reports/general-ledger:
+    get:
+      description: Opening/period/closing per postable account
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: General ledger (دفتر کل)
+      tags:
+      - reports
+  /api/v1/organizations/{orgID}/reports/income-statement:
+    get:
+      description: Period revenue − expense = net income
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Income statement (سود و زیان)
+      tags:
+      - reports
+  /api/v1/organizations/{orgID}/reports/journal-book:
+    get:
+      description: Posted journal entries with lines for a fiscal year
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Journal book (دفتر روزنامه)
+      tags:
+      - reports
+  /api/v1/organizations/{orgID}/reports/trial-balance:
+    get:
+      description: Debit/credit columns with balanced totals
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      - description: 'Range start YYYY-MM-DD (default: fiscal year start)'
+        in: query
+        name: from_date
+        type: string
+      - description: 'Range end YYYY-MM-DD (default: fiscal year end)'
+        in: query
+        name: to_date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Trial balance (تراز آزمایشی)
+      tags:
+      - reports
+  /api/v1/organizations/{orgID}/stock-conversions:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Fiscal year ID
+        in: query
+        name: fiscal_year_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/invoicing.Conversion'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List stock conversions of a fiscal year
+      tags:
+      - inventory
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Conversion
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.ConversionInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Conversion'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Convert products into other products (moves their cost) and post the
+        journal entry
+      tags:
+      - inventory
+  /api/v1/organizations/{orgID}/tafzili:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List tafzili
+      tags:
+      - tafzili
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Tafzili payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/tafzili.CreateInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create tafzili
+      tags:
+      - tafzili
+  /api/v1/organizations/{orgID}/tafzili/ledger-links:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List (ledger, tafzili) pairs used in journal lines
+      tags:
+      - tafzili
+  /api/v1/organizations/{orgID}/units:
+    get:
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/invoicing.Unit'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: List units of measure (default units are added on first use)
+      tags:
+      - inventory
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: orgID
+        required: true
+        type: string
+      - description: Unit
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.UnitInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Unit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Define a unit of measure
+      tags:
+      - inventory
+  /api/v1/products/{id}:
+    delete:
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a product that has no invoice lines
+      tags:
+      - inventory
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Product ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Product
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.ProductInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Product'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update a product
+      tags:
+      - inventory
+  /api/v1/stock-conversions/{id}:
+    delete:
+      parameters:
+      - description: Conversion ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a stock conversion and its journal entry
+      tags:
+      - inventory
+    get:
+      parameters:
+      - description: Conversion ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Conversion'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get a stock conversion
+      tags:
+      - inventory
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Conversion ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Conversion
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.ConversionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Conversion'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update a stock conversion and rewrite its journal entry
+      tags:
+      - inventory
+  /api/v1/tafzili/{id}:
+    delete:
+      parameters:
+      - description: Tafzili ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete tafzili
+      tags:
+      - tafzili
+    get:
+      parameters:
+      - description: Tafzili ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get tafzili
+      tags:
+      - tafzili
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Tafzili ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Patch payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/tafzili.UpdateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update tafzili
+      tags:
+      - tafzili
+  /api/v1/units/{id}:
+    delete:
+      parameters:
+      - description: Unit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a unit no product uses
+      tags:
+      - inventory
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Unit ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Unit
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/invoicing.UnitInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/invoicing.Unit'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Rename a unit of measure
+      tags:
+      - inventory
+  /healthz:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: Service Unavailable
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Health check
+      tags:
+      - system
+schemes:
+- https
+- http
+securityDefinitions:
+  ApiKeyAuth:
+    description: Shop integration key (aerp_…).
+    in: header
+    name: X-Api-Key
+    type: apiKey
+  BearerAuth:
+    description: Type "Bearer" followed by a space and JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
