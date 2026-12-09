@@ -60,7 +60,12 @@ jobs:
       SWARM_USER: ${{ vars.SWARM_USER }}
       SWARM_SSH_KEY: ${{ secrets.SWARM_SSH_KEY }}
     steps:
-      - name: Update the existing Swarm service
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Deploy ERP image and runtime environment
+        env:
+          ERP_ENV_FILE: ${{ secrets.ERP_ENV_FILE }}
         shell: bash
         run: |
           : "${SWARM_HOST:?Set SWARM_HOST}" "${SWARM_USER:?Set SWARM_USER}"
@@ -75,9 +80,21 @@ jobs:
 
           printf '%s' "$REGISTRY_PASSWORD" | docker login registry.aventco.ir -u "$REGISTRY_USER" --password-stdin
           export DOCKER_HOST="ssh://$SWARM_USER@$SWARM_HOST:$SWARM_PORT"
-          # Update the image while preserving the service runtime environment.
-          docker service update --detach=false --with-registry-auth \
-            --update-failure-action rollback --image "$IMAGE" "$service"
+          docker service inspect "$service" >/dev/null
+          : "${ERP_ENV_FILE:?Set ERP_ENV_FILE in the production environment}"
+          deploy_dir=$(mktemp -d)
+          trap 'rm -f -- "$deploy_dir/.env" "$deploy_dir/docker-compose.yml"; rmdir -- "$deploy_dir"' EXIT
+          cp docker-compose.yml "$deploy_dir/docker-compose.yml"
+          printf '%s\n' "$ERP_ENV_FILE" > "$deploy_dir/.env"
+          unset ERP_ENV_FILE
+
+          export DOCKER_IMAGE="$IMAGE" APP_NAME=erp APP_PORT=3369 DOMAIN=erp.aventco.ir
+          if ! docker stack config --compose-file "$deploy_dir/docker-compose.yml" >/dev/null 2>&1; then
+            echo "Invalid ERP Compose configuration or ERP_ENV_FILE" >&2
+            exit 1
+          fi
+          docker stack deploy --detach=false --with-registry-auth --resolve-image never \
+            --compose-file "$deploy_dir/docker-compose.yml" avent
 
           deployed_image=$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "$service")
           update_state=$(docker service inspect --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}' "$service")

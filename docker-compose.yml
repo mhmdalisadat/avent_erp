@@ -7,6 +7,8 @@ services:
       HTTP_ADDR: ":${APP_PORT}"
     deploy:
       replicas: 1
+      update_config:
+        failure_action: rollback
       restart_policy:
         condition: on-failure
         delay: 5s
