@@ -2,7 +2,7 @@ name: Build and deploy AVENT ERP
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -31,11 +31,7 @@ jobs:
         id: image
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_NAME" == main ]]; then
-            repository="$REGISTRY/avent_erp"
-          else
-            repository="$REGISTRY/avent_dev_erp"
-          fi
+          repository="$REGISTRY/avent_erp"
 
           printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
           metadata="$RUNNER_TEMP/avent-image.json"
