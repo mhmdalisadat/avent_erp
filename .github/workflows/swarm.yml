@@ -23,7 +23,7 @@ jobs:
     env:
       REGISTRY: registry.aventco.ir
       REGISTRY_USER: ${{ vars.REGISTRY_USER }}
-      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+      REGISTRY_PASSWORD: ${{ vars.REGISTRY_PASSWORD }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -51,7 +51,7 @@ jobs:
     env:
       IMAGE: ${{ needs.build.outputs.image }}
       REGISTRY_USER: ${{ vars.REGISTRY_USER }}
-      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+      REGISTRY_PASSWORD: ${{ vars.REGISTRY_PASSWORD }}
       SWARM_HOST: ${{ vars.SWARM_HOST }}
       SWARM_PORT: ${{ vars.SWARM_PORT || '22' }}
       SWARM_USER: ${{ vars.SWARM_USER }}
