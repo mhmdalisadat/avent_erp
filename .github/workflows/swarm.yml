@@ -17,12 +17,13 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: production
     outputs:
       image: ${{ steps.image.outputs.reference }}
     env:
       REGISTRY: registry.aventco.ir
-      REGISTRY_USER: ${{ vars.DOCKER_REGISTRY_USER }}
-      REGISTRY_PASSWORD: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
+      REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -49,8 +50,8 @@ jobs:
     environment: production
     env:
       IMAGE: ${{ needs.build.outputs.image }}
-      REGISTRY_USER: ${{ vars.DOCKER_REGISTRY_USER }}
-      REGISTRY_PASSWORD: ${{ secrets.DOCKER_REGISTRY_PASSWORD }}
+      REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
       SWARM_HOST: ${{ vars.SWARM_HOST }}
       SWARM_PORT: ${{ vars.SWARM_PORT || '22' }}
       SWARM_USER: ${{ vars.SWARM_USER }}
