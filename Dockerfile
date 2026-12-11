@@ -15,6 +15,8 @@ FROM golang:1.26.5-bookworm
 WORKDIR /app
 COPY --from=builder /out/erp .
 
+RUN groupadd --system appuser && useradd --system --gid appuser --home-dir /app --no-create-home appuser \
+	&& chown appuser:appuser /app/erp
 USER appuser
 
 EXPOSE 3369
