@@ -1,4 +1,4 @@
-FROM registry.aventco.ir/go:v1 AS builder
+FROM golang:1.26.5-bookworm AS builder
 
 WORKDIR /src
 
@@ -10,7 +10,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/erp ./cmd/api
 
-FROM registry.aventco.ir/go:v1
+FROM golang:1.26.5-bookworm
 
 WORKDIR /app
 COPY --from=builder /out/erp .
